@@ -11,3 +11,4 @@ runs/*/mcp.json
 runs/*/agent-kubeconfig
 runs/*/empty/
 __pycache__/
+private/

@@ -1,8 +1,8 @@
-# I gave three AI models a broken Kubernetes shop, 108 times
+# I built an AI on-call agent for Kubernetes and tested it 108 times
 
 I am a DevOps engineer. I wanted to know one thing: if an alert fires, can an AI agent find the cause and fix it?
 
-So I built a test on my old laptop (i5, 16 GB RAM) and ran it 108 times with three Claude models. The model calls cost $8.23, including a small trial.
+So I built an AI on-call agent and a test for it on my old laptop (i5, 16 GB RAM). I ran it 108 times with three Claude models. The model calls cost $8.23, including a small trial.
 
 ## The setup
 

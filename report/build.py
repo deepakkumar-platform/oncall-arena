@@ -4,6 +4,9 @@ from math import sqrt
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R/"arena"))
 from faults import FAULTS
+sys.path.insert(0, str(R/"report"))
+import diagram
+PROMPT = re.search(r'SYSTEM = """(.*?)"""', (R/"arena/arena.py").read_text(), re.S).group(1).replace("{ns}", "shop-xxxxxx")
 M = [("opus", "Opus 5.5"), ("sonnet", "Sonnet 5.6"), ("haiku", "Haiku 5.5")]
 def clean(s): return re.sub(r"eyJ[\w-]{10,}\.[\w-]+\.[\w-]+", "[token removed]", s)
 runs = []
@@ -29,7 +32,7 @@ for m, _ in M:
     S[m] = dict(n=len(x), ok=k, strict=sum(r['strict'] for r in x), badrep=sum(r['bad'] > 0 for r in x), sec=st.median(r['sec'] for r in x) if x else 0, pct=round(100*k/len(x)) if x else 0, ci=wilson(k, len(x)), dx=sum(r["dx"] for r in x), rec=sum(bool(r["rec"]) for r in x if r["f"] != "network-delay"), recn=sum(r["f"] != "network-delay" for r in x), fc=sum(r["fc"] for r in x),
                 cost=sum(r["cost"] for r in x), avg=sum(r["cost"] for r in x)/max(1, len(x)), cps=sum(r["cost"] for r in x)/max(1, k), ttr=st.median(t) if t else 0, calls=st.median(len(r["calls"]) for r in x) if x else 0)
 story = json.load(open(R/"report/story.json")) if (R/"report/story.json").exists() else {"title": "Draft", "lead": "Draft", "findings": [], "cases": [], "limits": []}
-D = dict(models=M, faults=[dict(id=k, title=v["title"], level=v["level"], esc=bool(v.get("escalate"))) for k, v in FAULTS.items()], runs=runs, S=S, story=story)
+D = dict(models=M, faults=[dict(id=k, title=v["title"], level=v["level"], esc=bool(v.get("escalate"))) for k, v in FAULTS.items()], runs=runs, S=S, story=story, prompt=PROMPT)
 json.dump(S, open(R/"report/summary.json", "w"), indent=1)
-html = (R/"report/template.html").read_text().replace("/*DATA*/null", json.dumps(D, separators=(",", ":")).replace("</", "<\\/"))
-(R/"report/index.html").write_text(html); print(len(runs), "runs,", len(html)//1024, "KB"); print(json.dumps(S))
+html = (R/"report/template.html").read_text().replace("<!--DIAGRAM-->", diagram.inline()).replace("/*ARCH*/", re.sub(r"</?style>", "", diagram.STYLE)).replace("/*DATA*/null", json.dumps(D, separators=(",", ":")).replace("</", "<\\/"))
+(R/"docs").mkdir(exist_ok=True); (R/"docs/index.html").write_text(html); (R/"docs/architecture.svg").write_text(diagram.standalone()); print(len(runs), "runs,", len(html)//1024, "KB"); print(json.dumps(S))
