@@ -12,7 +12,7 @@
   ],
   [
    "Haiku fixed the shop, then struggled with the form",
-   "In 21 of 36 Haiku runs, the report tool rejected at least one report, because fields were missing or folded into another field's text. In three of those runs no valid report was ever saved, although the shop was fixed. Opus and Sonnet had no rejected reports. I cannot tell if the cause is the model, Bedrock or the agent software."
+   "In 21 of 36 Haiku runs, the report tool rejected at least one report, because fields were missing or folded into another field's text. In three of those runs no valid report was ever saved, although the shop was fixed. Opus and Sonnet had no rejected reports. I cannot tell if the cause is the model or the software around it."
   ],
   [
    "When no fix was possible, every model escalated",
@@ -28,8 +28,8 @@
   "The faults are small, single and recent. Real incidents are often larger, older or have several causes.",
   "The report form listed 18 possible causes to choose from, which gives a hint.",
   "The scoring was changed after I saw the results: for the network policy fault, Redis, backend and cluster all count as the right component, and a cause written in the wrong field still counts. The same rules apply to every model. The strict score is also shown.",
-  "Opus 5.6 was not available on this AWS account, so Opus 5.5 was used. All models ran at medium effort.",
-  "Costs are Claude Code's estimates, not the AWS bill.",
+  "Opus 5.6 was not available on the account I used, so Opus 5.5 was used. All models ran at medium effort.",
+  "Costs are Claude Code's estimates, not the final bill.",
   "The agents could not see any line that mentions the fault tool. The test removed those lines from tool output."
  ]
 }

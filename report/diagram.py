@@ -17,7 +17,7 @@ def svg():
     p += [g("2", node(860, 302, 190, 84, "Chaos Mesh", "adds the network", "delay fault"))]
     p += [g("1 2", line("M250 160H348"), num(284, 160, 1), num(314, 160, 2)), g("3", line("M350 344H252"), num(301, 344, 3))]
     p += [box(40, 470, 1040, 310, "agent", 14), txt(165, 500, "THE AI AGENT", "az"), txt(290, 500, "investigates, repairs, verifies, reports", "s")]
-    p += [g("4 5", node(60, 520, 250, 104, "Agent loop (Claude Code)", "think, call a tool, read the", "result, repeat until recovered", cls="an"), node(60, 684, 250, 76, "Claude model", "Amazon Bedrock", cls="an"), line("M185 626V682", True), txt(198, 660, "reasoning", "s"))]
+    p += [g("4 5", node(60, 520, 250, 104, "Agent loop (Claude Code)", "think, call a tool, read the", "result, repeat until recovered", cls="an"), node(60, 684, 250, 76, "Claude model", "Opus, Sonnet or Haiku", cls="an"), line("M185 626V682", True), txt(198, 660, "reasoning", "s"))]
     p += [g("4", line("M145 400V518"), num(145, 440, 4), txt(166, 445, "alert only", "s"))]
     tools = [("kubectl", "inspect and repair the shop"), ("query_metrics", "PromQL to Prometheus"), ("query_logs", "LogQL to Loki"), ("submit_report", "cause and outcome, for scoring")]
     p += [g("5", box(410, 520, 350, 240, "an"), txt(585, 545, "MCP tool server: the agent's only tools", "t b", "middle"), *[box(424, 558 + 49*i, 322, 42, "chip", 7) + txt(438, 584 + 49*i, a, "m") + txt(734, 584 + 49*i, b, "s", "end") for i, (a, b) in enumerate(tools)], line("M312 572H408", True), num(360, 572, 5),

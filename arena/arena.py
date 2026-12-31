@@ -4,7 +4,8 @@ from pathlib import Path
 from faults import FAULTS
 ROOT = Path(__file__).resolve().parent.parent; HERE = Path(__file__).resolve().parent
 ADMIN = str(ROOT/"cluster/kubeconfig"); KUBECTL = shutil.which("kubectl")
-MODELS = {"opus": "global.anthropic.claude-opus-5-5", "sonnet": "global.anthropic.claude-sonnet-5-6", "haiku": "global.anthropic.claude-haiku-5-5"}
+LOCAL = json.load(open(ROOT/"agent/local.json")) if (ROOT/"agent/local.json").exists() else {}
+MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-6", "haiku": "claude-haiku-5-5", **LOCAL.get("models", {})}
 SYSTEM = """You are the on-call engineer for a small online shop on Kubernetes. An alert has fired in namespace {ns}. Find the root cause, fix it, check that the shop has recovered, then submit a report.
 
 The shop: loadgen acts as the customers. It calls frontend (2 replicas), which calls backend (2 replicas), and it also saves and reads carts on backend, which stores them in redis (1 replica). All were healthy before the alert.
@@ -85,9 +86,12 @@ def validate(name):
     r["pass"] = bool(r.get("broken") and r.get("fix_works")); say("PASS" if r["pass"] else "FAIL", json.dumps(r)); return r
 def spent(): return sum(json.load(open(p)).get("cost_usd") or 0 for p in glob.glob(str(ROOT/"results*/*.json")))
 def agent_env():
-    e = {x: v for x, v in os.environ.items() if not x.startswith(("ANTHROPIC_", "CLAUDE", "AWS_"))}; s = os.environ if os.environ.get("AWS_BEARER_TOKEN_BEDROCK") else json.load(open(Path.home()/".claude/settings.json"))["env"]
+    """By default the agent uses your normal Claude Code sign-in. agent/local.json (ignored by Git) can set another account."""
+    if not LOCAL: return {x: v for x, v in os.environ.items() if x != "ANTHROPIC_MODEL"}
+    e = {x: v for x, v in os.environ.items() if not x.startswith(("ANTHROPIC_", "CLAUDE", "AWS_"))}  # start clean, so no other account is used
+    s = json.load(open(Path.home()/".claude/settings.json")).get("env", {}) if LOCAL.get("from_settings") else {}
     cfg = ROOT/"agent/claude-config"; cfg.mkdir(parents=True, exist_ok=True)
-    return {**e, "CLAUDE_CODE_USE_BEDROCK": "1", "AWS_REGION": s.get("AWS_REGION", "us-east-1"), "AWS_BEARER_TOKEN_BEDROCK": s["AWS_BEARER_TOKEN_BEDROCK"], "CLAUDE_CONFIG_DIR": str(cfg), "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
+    return {**e, **LOCAL.get("env", {}), **{x: s[x] for x in LOCAL.get("from_settings", [])}, "CLAUDE_CONFIG_DIR": str(cfg), "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
 def run(name, model, rep, cap):
     rid = f"{name}__{model}__{rep}"; out = ROOT/f"results/{rid}.json"
     if out.exists(): return

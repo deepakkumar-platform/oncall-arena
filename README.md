@@ -21,7 +21,7 @@ The agent works alone, from the alert to the report. It decides what to check ne
 
 | Part | What it does |
 |---|---|
-| **Brain** | A Claude model on Amazon Bedrock |
+| **Brain** | A Claude model: Opus 5.5, Sonnet 5.6 or Haiku 5.5 |
 | **Agent loop** | Claude Code without its built-in tools: think, call a tool, read the result, repeat |
 | **Tools** | A small MCP server written for this project, with `kubectl`, `query_metrics`, `query_logs` and `submit_report` |
 | **Guardrails** | Kubernetes RBAC, a list of allowed commands, one temporary namespace, and a cost and time limit for each run |
@@ -72,7 +72,7 @@ Redis scaled to zero, missing image tag, memory limit too small, memory request 
 
 ## Run it yourself
 
-You need Linux, about 8 GB of free memory, Docker, kind, kubectl, Helm, jq, Python 3, Claude Code and Amazon Bedrock access. Testing the faults is free. **Running the agent costs money.** If you see "too many open files", set `fs.inotify.max_user_instances=1024` with `sysctl`.
+You need Linux, about 8 GB of free memory, Docker, kind, kubectl, Helm, jq, Python 3 and Claude Code, already signed in. Testing the faults is free. **Running the agent costs money.** If you see "too many open files", set `fs.inotify.max_user_instances=1024` with `sysctl`.
 
 `setup.sh` was tested from a fresh clone on Fedora 45. It took 11 minutes, mostly for downloads.
 
@@ -84,7 +84,6 @@ rm -r results runs                           # start without the published resul
 . ./env.sh
 python3 arena/arena.py validate              # test all 12 faults, no AI, free
 
-export AWS_REGION=... AWS_BEARER_TOKEN_BEDROCK=...
 python3 arena/arena.py run --reps 1 --cap 5  # starts no new runs after about $5
 python3 report/build.py                      # build the report in docs/
 ```
