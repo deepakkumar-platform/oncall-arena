@@ -2,7 +2,7 @@
 
 Can an AI agent fix a broken Kubernetes shop? This project breaks a small shop in 12 ways, gives Claude only the alert, and checks if the shop really recovers.
 
-**Interactive report:** open [`docs/index.html`](docs/index.html) in a browser.
+**[Open the interactive report](https://deepakkumar-platform.github.io/oncall-arena/)** to see every command the agents ran.
 
 ## Results (108 runs, 31 December 2026)
 
@@ -31,6 +31,8 @@ The agent runs through Claude Code with all built-in tools turned off. Its `kube
 ## Run it
 
 You need Docker, kind, kubectl, Helm, Python 3, Claude Code and Amazon Bedrock access. **`run` costs money.** On Linux, kind may also need `fs.inotify.max_user_instances=1024`.
+
+> **Note:** `setup.sh` was written from the steps used for this experiment, but it has not been tested from zero yet. If it fails, please open an issue.
 
 ```bash
 ./setup.sh
