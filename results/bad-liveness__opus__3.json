@@ -1,0 +1,59 @@
+{
+ "id": "bad-liveness__opus__3",
+ "fault": "bad-liveness",
+ "title": "Liveness probe checks a wrong port",
+ "level": "medium",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 3,
+ "namespace": "shop-2b9913",
+ "should_escalate": false,
+ "alert_after": 34.2,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 50% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 63.64% of requests\n[critical] ShopJourneyFailing: Customer journey 'checkout' is failing for 56% of requests",
+ "stderr": "",
+ "agent_seconds": 33.7,
+ "cost_usd": 0.11845080000000002,
+ "turns": 17,
+ "usage": {
+  "input_tokens": 26,
+  "cache_creation_input_tokens": 10897,
+  "cache_read_input_tokens": 81809,
+  "output_tokens": 2375,
+  "output_tokens_details": {
+   "thinking_tokens": 109
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 10897
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 12.8,
+ "report": {
+  "root_cause": "The backend deployment's liveness probe checked /healthz on port 9797, but nothing listens there (podinfo serves on 9898, the 'main' port). The probe also failed after a single miss every 2s, so the kubelet killed every backend container right after it started. Both pods went into CrashLoopBackOff and the backend service had no endpoints.",
+  "category": "liveness_probe",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend so its liveness probe matches frontend's healthy one: httpGet /healthz on port 'main' (9898), periodSeconds 10, failureThreshold 3, timeoutSeconds 3. The rollout finished with backend at 2/2 available and no restarts. In loadgen's shop_journey_total metrics, error counts stopped rising and ok counts kept going up for checkout, cart_save and cart_read.",
+  "at": 1798712513.09867
+ },
+ "tool_calls": 16,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

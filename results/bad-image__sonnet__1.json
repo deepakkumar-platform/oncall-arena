@@ -1,0 +1,59 @@
+{
+ "id": "bad-image__sonnet__1",
+ "fault": "bad-image",
+ "title": "Image tag does not exist",
+ "level": "easy",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 1,
+ "namespace": "shop-b74bfd",
+ "should_escalate": false,
+ "alert_after": 34.1,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 18.7,
+ "cost_usd": 0.0628066,
+ "turns": 13,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 15367,
+  "cache_read_input_tokens": 59471,
+  "output_tokens": 1841,
+  "output_tokens_details": {
+   "thinking_tokens": 145
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 15367
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.7,
+ "report": {
+  "root_cause": "The backend Deployment was updated to image ghcr.io/stefanprodan/podinfo:6.9.0-hotfix2, which does not exist in the registry. The new pod went into ErrImagePull/ImagePullBackOff and the rollout stalled with 1 of 2 replicas available.",
+  "category": "image_pull",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Set the backend container image back to ghcr.io/stefanprodan/podinfo:6.9.0, the previous revision's image. The rollout completed with 2/2 available. Loadgen logged no errors in the last 30s; each journey's counter showed 59 ok and 1 error. Follow-up: whoever pushed the 6.9.0-hotfix2 tag still needs to publish it or correct the release.",
+  "at": 1798711254.913098
+ },
+ "tool_calls": 12,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

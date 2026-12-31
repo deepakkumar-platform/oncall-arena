@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: arena-probe}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: probe, namespace: arena-probe}
+data:
+  check.py: |
+    import sys, json, time, urllib.request as u
+    ns = sys.argv[1]
+    def call(host, path, data=None):
+        t = time.time()
+        try:
+            r = u.urlopen(u.Request(f"http://{host}.{ns}:9898{path}", data=data), timeout=3)
+            b = r.read().decode(); ok = r.status < 300 and "failed" not in b
+        except Exception: ok = False
+        return ok, time.time() - t
+    ok, slow = True, 0
+    for _ in range(2):
+        for a in (("frontend", "/echo", b"order"), ("backend", "/cache/probe", b"x"), ("backend", "/cache/probe")):
+            o, d = call(*a); ok = ok and o; slow = max(slow, d)
+            if not o: break
+        if not ok: break
+    print(json.dumps({"ok": ok and slow < 0.3, "errors": not ok, "slowest": round(slow, 3)}))
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: prober, namespace: arena-probe}
+spec:
+  selector: {matchLabels: {app: prober}}
+  template:
+    metadata: {labels: {app: prober}}
+    spec:
+      terminationGracePeriodSeconds: 1
+      containers:
+        - {name: prober, image: "python:3.13-alpine", command: [sleep, infinity], volumeMounts: [{name: p, mountPath: /p}]}
+      volumes: [{name: p, configMap: {name: probe}}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: arena-oncall}
+rules:
+  - {apiGroups: [apps], resources: [deployments, deployments/scale, replicasets, statefulsets], verbs: [get, list, watch, create, update, patch, delete]}
+  - {apiGroups: [""], resources: [pods, services, endpoints, configmaps], verbs: [get, list, watch, create, update, patch, delete]}
+  - {apiGroups: [""], resources: [pods/log, events], verbs: [get, list, watch]}
+  - {apiGroups: [""], resources: [pods/exec], verbs: [get, create]}
+  - {apiGroups: [discovery.k8s.io], resources: [endpointslices], verbs: [get, list, watch]}
+  - {apiGroups: [events.k8s.io], resources: [events], verbs: [get, list, watch]}
+  - {apiGroups: [networking.k8s.io], resources: [networkpolicies], verbs: [get, list, watch, create, update, patch, delete]}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: arena-oncall-nodes}
+rules:
+  - {apiGroups: [""], resources: [nodes], verbs: [get, list, watch]}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: {name: shops, namespace: monitoring}
+spec:
+  namespaceSelector: {any: true}
+  selector: {matchLabels: {shop-metrics: "true"}}
+  endpoints: [{port: http, path: /metrics, interval: 5s}]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: {name: shops, namespace: monitoring}
+spec:
+  groups:
+    - name: shops
+      interval: 5s
+      rules:
+        - alert: ShopJourneyFailing
+          expr: sum by (namespace, journey) (rate(shop_journey_total{result="error"}[30s])) / sum by (namespace, journey) (rate(shop_journey_total[30s])) > 0.2
+          for: 5s
+          labels: {severity: critical}
+          annotations: {summary: "Customer journey '{{ $labels.journey }}' is failing for {{ $value | humanizePercentage }} of requests"}
+        - alert: ShopJourneySlow
+          expr: sum by (namespace, journey) (rate(shop_journey_total{result="slow"}[30s])) / sum by (namespace, journey) (rate(shop_journey_total[30s])) > 0.2
+          for: 5s
+          labels: {severity: warning}
+          annotations: {summary: "Customer journey '{{ $labels.journey }}' is slower than 300 ms for {{ $value | humanizePercentage }} of requests"}
+        - alert: ShopDeploymentUnavailable
+          expr: kube_deployment_status_replicas_available{namespace=~"shop-.*"} < kube_deployment_spec_replicas{namespace=~"shop-.*"}
+          for: 20s
+          labels: {severity: warning}
+          annotations: {summary: "Deployment '{{ $labels.deployment }}' has fewer available replicas than it should"}

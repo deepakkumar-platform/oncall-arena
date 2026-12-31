@@ -1,0 +1,59 @@
+{
+ "id": "broken-dns__haiku__3",
+ "fault": "broken-dns",
+ "title": "Backend pods use a dead DNS server",
+ "level": "hard",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 3,
+ "namespace": "shop-d52c76",
+ "should_escalate": false,
+ "alert_after": 25.8,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 70% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 66.43% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 40.8,
+ "cost_usd": 0.008372580000000001,
+ "turns": 31,
+ "usage": {
+  "input_tokens": 30,
+  "cache_creation_input_tokens": 25184,
+  "cache_read_input_tokens": 208508,
+  "output_tokens": 6273,
+  "output_tokens_details": {
+   "thinking_tokens": 1461
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 25184
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 16.0,
+ "report": {
+  "root_cause": "The backend Deployment (revision 2) was rolled out with dnsPolicy: None and a single custom nameserver, 10.96.0.99, instead of the cluster DNS. Backend pods could not resolve the 'redis' service name, so every cache call failed with DNS i/o timeouts, returning 500 'cache set failed' on saves and timeouts or 404s on reads. Frontend, which uses the default ClusterFirst policy, was not affected.",
+  "category": "dns",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deployment/backend in shop-d52c76 to remove the broken DNS override: set spec.template.spec.dnsPolicy to ClusterFirst and removed dnsConfig (nameserver 10.96.0.99). This rolled out a new ReplicaSet (backend-8564987479) with 2/2 pods Ready. Verified: no DNS or cache errors from the new pods, and a cart POST to backend:9898/cache/cart returned 202 with the value readable on GET. I did not change loadgen, alerts, redis, or the frontend. Note: older loadgen timeouts from before the fix remain in the logs, and the ShopJourneyFailing metric query returned no series, so the alert will clear only once it re-evaluates. I could not inspect the kube-system DNS service (RBAC forbids it), so the correct cluster DNS IP was inferred from the working frontend configuration rather than checked directly.",
+  "at": 1798712427.4085877
+ },
+ "tool_calls": 30,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

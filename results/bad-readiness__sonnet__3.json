@@ -1,0 +1,59 @@
+{
+ "id": "bad-readiness__sonnet__3",
+ "fault": "bad-readiness",
+ "title": "Readiness probe uses a wrong path",
+ "level": "medium",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 3,
+ "namespace": "shop-64853f",
+ "should_escalate": false,
+ "alert_after": 36.0,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 18.9,
+ "cost_usd": 0.050374499999999996,
+ "turns": 14,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 10420,
+  "cache_read_input_tokens": 51025,
+  "output_tokens": 1919,
+  "output_tokens_details": {
+   "thinking_tokens": 170
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 10420
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.8,
+ "report": {
+  "root_cause": "A new backend rollout (revision 2) set the readiness probe path to /ready, which returns 404 on podinfo (the correct path is /readyz). The new pod never became Ready, so the rollout stalled and backend ran at 1/2 replicas.",
+  "category": "readiness_probe",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend readinessProbe.httpGet.path from /ready to /readyz. The rollout completed with 2/2 available and 2 endpoints. Loadgen shows 66 checkout, 67 cart_save and 67 cart_read successes, with 1 checkout error (connection refused at startup, 10:27:02).",
+  "at": 1798712891.5443468
+ },
+ "tool_calls": 13,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

@@ -1,0 +1,59 @@
+{
+ "id": "broken-dns__opus__3",
+ "fault": "broken-dns",
+ "title": "Backend pods use a dead DNS server",
+ "level": "hard",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 3,
+ "namespace": "shop-078a38",
+ "should_escalate": false,
+ "alert_after": 36.3,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 100% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 100% of requests",
+ "stderr": "",
+ "agent_seconds": 48.7,
+ "cost_usd": 0.1649098,
+ "turns": 24,
+ "usage": {
+  "input_tokens": 34,
+  "cache_creation_input_tokens": 13744,
+  "cache_read_input_tokens": 144269,
+  "output_tokens": 3360,
+  "output_tokens_details": {
+   "thinking_tokens": 432
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 13744
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 12.1,
+ "report": {
+  "root_cause": "The backend Deployment had dnsPolicy: None with dnsConfig nameserver 10.96.0.99, which doesn't answer DNS. So backend couldn't look up 'redis' (DNS i/o timeouts), and every cart save and read failed or timed out.",
+  "category": "dns",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend: set dnsPolicy to ClusterFirst and removed the custom dnsConfig. Waited for the rollout to finish (2/2 available). Checked that resolv.conf now points to 10.96.0.10, that redis resolves and answers on port 6379, and that the loadgen cart_save, cart_read and checkout journeys are back to 100% ok.",
+  "at": 1798712324.8217266
+ },
+ "tool_calls": 23,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

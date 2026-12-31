@@ -1,0 +1,59 @@
+{
+ "id": "out-of-memory__haiku__1",
+ "fault": "out-of-memory",
+ "title": "Memory limit too small",
+ "level": "easy",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 1,
+ "namespace": "shop-ec646a",
+ "should_escalate": false,
+ "alert_after": 32.1,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 35.0,
+ "cost_usd": 0.005172045,
+ "turns": 24,
+ "usage": {
+  "input_tokens": 32,
+  "cache_creation_input_tokens": 13347,
+  "cache_read_input_tokens": 125547,
+  "output_tokens": 4490,
+  "output_tokens_details": {
+   "thinking_tokens": 1040
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 13347
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 13.2,
+ "report": {
+  "root_cause": "The backend deployment's rollout (revision 2) cut the container's memory limit from 128Mi to 12Mi and the memory request from 24Mi to 12Mi. The new backend pod was OOMKilled (exit 137) on start, crash-looped, and never became ready, so only 1 of 2 backend replicas was available. Customer cart reads and writes failed while the pod was down.",
+  "category": "out_of_memory",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deployment/backend in shop-ec646a to restore the previous revision's resources: memory limit 128Mi, requests cpu 10m and memory 24Mi. The rollout completed and both backend replicas are 1/1 Running and Available. Verified from inside the cluster that frontend /echo and backend /cache/cart GET/POST return 200 and redis is reachable. Deleted the test value I wrote to the cart key. Loadgen's last 15 minutes of logs still contain pre-fix errors, so I did not confirm a clean error-free window from loadgen itself.",
+  "at": 1798711226.2390032
+ },
+ "tool_calls": 23,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

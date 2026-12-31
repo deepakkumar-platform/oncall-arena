@@ -1,0 +1,59 @@
+{
+ "id": "bad-image__opus__2",
+ "fault": "bad-image",
+ "title": "Image tag does not exist",
+ "level": "easy",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 2,
+ "namespace": "shop-417ceb",
+ "should_escalate": false,
+ "alert_after": 44.4,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "",
+ "agent_seconds": 29.7,
+ "cost_usd": 0.0947878,
+ "turns": 16,
+ "usage": {
+  "input_tokens": 24,
+  "cache_creation_input_tokens": 7800,
+  "cache_read_input_tokens": 59659,
+  "output_tokens": 2188,
+  "output_tokens_details": {
+   "thinking_tokens": 117
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 7800
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.9,
+ "report": {
+  "root_cause": "The backend deployment was updated (revision 2) to the image tag ghcr.io/stefanprodan/podinfo:6.9.0-hotfix2, which does not exist in the registry. The new pod got stuck in ImagePullBackOff, so backend had only 1 of 2 replicas available.",
+  "category": "image_pull",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Set the backend container image back to ghcr.io/stefanprodan/podinfo:6.9.0, the image in revision 1. Nothing else differed between the two revisions. Checked: the rollout finished, backend is 2/2 available, and all other deployments are fully available. HTTP request metrics show only 200/202 responses. The only loadgen errors (connection refused) are from its startup at 10:11:08, before the services were up; none have appeared since.",
+  "at": 1798711954.339971
+ },
+ "tool_calls": 15,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

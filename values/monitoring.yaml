@@ -1,0 +1,21 @@
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 3d
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    resources: {requests: {cpu: 100m, memory: 400Mi}, limits: {memory: 1500Mi}}
+alertmanager:
+  alertmanagerSpec:
+    resources: {requests: {cpu: 10m, memory: 50Mi}, limits: {memory: 200Mi}}
+grafana:
+  resources: {requests: {cpu: 50m, memory: 150Mi}, limits: {memory: 500Mi}}
+  additionalDataSources:
+    - {name: Loki, uid: loki, type: loki, access: proxy, url: "http://loki.logging:3100"}
+# kind binds these to localhost, so they can never be scraped here
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeProxy: {enabled: false}

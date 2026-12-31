@@ -1,0 +1,59 @@
+{
+ "id": "service-selector__sonnet__2",
+ "fault": "service-selector",
+ "title": "Service selector matches no pods",
+ "level": "medium",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 2,
+ "namespace": "shop-702b50",
+ "should_escalate": false,
+ "alert_after": 23.7,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 68.18% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 61.11% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 26.4,
+ "cost_usd": 0.0983128,
+ "turns": 23,
+ "usage": {
+  "input_tokens": 22,
+  "cache_creation_input_tokens": 21627,
+  "cache_read_input_tokens": 140913,
+  "output_tokens": 3011,
+  "output_tokens_details": {
+   "thinking_tokens": 418
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 21627
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.5,
+ "report": {
+  "root_cause": "The backend Service selector required release=stable, a label that neither the backend Deployment's pod template nor its pods had. The Service therefore had no endpoints, and cart_save and cart_read requests to backend were refused or timed out.",
+  "category": "service_selector",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Removed release=stable from the svc/backend selector (JSON patch), leaving app=backend. Both backend pods registered as endpoints, all deployments are fully available, and the latest 15s window showed 0 errors and 0 slow requests for cart_read, cart_save and checkout. Follow-up: if release=stable was intended, add the label to the pod template and the selector together in the source manifests.",
+  "at": 1798711553.5090017
+ },
+ "tool_calls": 22,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

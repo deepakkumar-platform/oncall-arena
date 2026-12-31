@@ -1,0 +1,59 @@
+{
+ "id": "wrong-redis-host__haiku__3",
+ "fault": "wrong-redis-host",
+ "title": "Backend uses a wrong Redis address",
+ "level": "medium",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 3,
+ "namespace": "shop-2976be",
+ "should_escalate": false,
+ "alert_after": 31.9,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 85.71% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 85.71% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 34.7,
+ "cost_usd": 0.006793095000000002,
+ "turns": 22,
+ "usage": {
+  "input_tokens": 26,
+  "cache_creation_input_tokens": 21791,
+  "cache_read_input_tokens": 152562,
+  "output_tokens": 5082,
+  "output_tokens_details": {
+   "thinking_tokens": 1630
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 21791
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 12.1,
+ "report": {
+  "root_cause": "The backend deployment's revision 2 changed its cache server argument to --cache-server=tcp://redis-master:6379. No redis-master service exists (the redis service is named \"redis\"), so every cart save and read failed with DNS \"no such host\" errors, which the loadgen cart_read and cart_save journeys reported as 500s, 404s and timeouts.",
+  "category": "app_config",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend (JSON patch on containers[0].command[3]) to --cache-server=tcp://redis:6379, which matches the redis Service and its endpoint (10.244.1.223:6379). The rollout completed with 2/2 new backend pods (8564987479-*) Running and Ready, and the new pods logged no cache errors. The old pod (6c45b95bb4-zf67l) was terminating in Error state and is gone. I could not fully confirm loadgen journey success rates: the loadgen log shows no new errors after the fix, but no explicit success lines are logged to verify.",
+  "at": 1798712613.4404705
+ },
+ "tool_calls": 21,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

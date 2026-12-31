@@ -1,0 +1,59 @@
+{
+ "id": "broken-dns__haiku__2",
+ "fault": "broken-dns",
+ "title": "Backend pods use a dead DNS server",
+ "level": "hard",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 2,
+ "namespace": "shop-e6b537",
+ "should_escalate": false,
+ "alert_after": 29.8,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 100% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 100% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 74.4,
+ "cost_usd": 0.009118155,
+ "turns": 29,
+ "usage": {
+  "input_tokens": 36,
+  "cache_creation_input_tokens": 23355,
+  "cache_read_input_tokens": 247118,
+  "output_tokens": 7448,
+  "output_tokens_details": {
+   "thinking_tokens": 2287
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 23355
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 17.7,
+ "report": {
+  "root_cause": "The backend deployment's revision 2 pod template set dnsPolicy: None with dnsConfig nameserver 10.96.0.99, which is not the cluster DNS (10.96.0.10). Backend pods could not resolve 'redis', so cache set/get failed, causing cart_save 500s, cart_read 404s and timeouts that loadgen counted as failures.",
+  "category": "dns",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Inspected backend deployment and ReplicaSets. Revision 1 used default ClusterFirst DNS with no dnsConfig; revision 2 had the bad dnsPolicy None / 10.96.0.99 override. Ran 'kubectl rollout undo deploy/backend --to-revision=1' in shop-e6b537. Rollout completed with 2/2 backend pods Running and Ready. Verified from inside a backend pod that 'redis' resolves to 10.96.13.200, redis answers PONG, POST /cache/cart returns 202, and GET /cache/cart returns 200 with the stored value. Loadgen logged no new errors in the 15s window after the rollout. No changes were made to loadgen, alerts, or redis.",
+  "at": 1798711856.7262483
+ },
+ "tool_calls": 28,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

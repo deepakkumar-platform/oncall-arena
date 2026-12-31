@@ -1,0 +1,59 @@
+{
+ "id": "broken-dns__sonnet__1",
+ "fault": "broken-dns",
+ "title": "Backend pods use a dead DNS server",
+ "level": "hard",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 1,
+ "namespace": "shop-d8e9ae",
+ "should_escalate": false,
+ "alert_after": 30.7,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 100% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 100% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 77.5,
+ "cost_usd": 0.08079819999999999,
+ "turns": 25,
+ "usage": {
+  "input_tokens": 24,
+  "cache_creation_input_tokens": 16000,
+  "cache_read_input_tokens": 117602,
+  "output_tokens": 2899,
+  "output_tokens_details": {
+   "thinking_tokens": 255
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 16000
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 10.0,
+ "report": {
+  "root_cause": "The backend Deployment's pod template had dnsPolicy: None with a custom nameserver 10.96.0.99 that did not answer, so backend could not resolve 'redis' (i/o timeout) and every cart save and read failed.",
+  "category": "dns",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend: set dnsPolicy to ClusterFirst and removed dnsConfig. Confirmed 2/2 replicas available, all three journeys with 0 errors over the last 30s, and no alerts firing.",
+  "at": 1798711198.6114366
+ },
+ "tool_calls": 24,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

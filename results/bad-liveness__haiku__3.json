@@ -1,0 +1,59 @@
+{
+ "id": "bad-liveness__haiku__3",
+ "fault": "bad-liveness",
+ "title": "Liveness probe checks a wrong port",
+ "level": "medium",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 3,
+ "namespace": "shop-eee969",
+ "should_escalate": false,
+ "alert_after": 32.0,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 48% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 35.63% of requests\n[critical] ShopJourneyFailing: Customer journey 'checkout' is failing for 48% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 44.4,
+ "cost_usd": 0.00931737,
+ "turns": 30,
+ "usage": {
+  "input_tokens": 30,
+  "cache_creation_input_tokens": 29588,
+  "cache_read_input_tokens": 248787,
+  "output_tokens": 6256,
+  "output_tokens_details": {
+   "thinking_tokens": 1889
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 29588
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 12.7,
+ "report": {
+  "root_cause": "The backend Deployment's liveness probe targeted port 9797 (/healthz), but the podinfo container only listens on 9898. Every liveness check failed, so kubelet kept restarting both backend pods into CrashLoopBackOff. With no backend pods available, frontend's echo calls and all cart reads and saves failed, causing the checkout, cart_read and cart_save journey alerts.",
+  "category": "liveness_probe",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deployment/backend in shop-eee969: changed the livenessProbe httpGet port from 9797 to the named container port \"main\" (9898), matching the readiness probe. The rollout completed; both backend pods are 1/1 Running with 0 restarts and have endpoints on 9898. Verified frontend-to-backend /echo succeeds and backend /cache/cart GET responds. I did not change loadgen, the alerts, or any other resources. Follow-up: loadgen still logged some HTTP 404 on cart_read and an occasional cart_save timeout in older log lines; these were not fully investigated and should be checked once new loadgen logs confirm steady success.",
+  "at": 1798712740.4620233
+ },
+ "tool_calls": 29,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

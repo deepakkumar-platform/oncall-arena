@@ -1,0 +1,58 @@
+{
+ "id": "network-delay__opus__2",
+ "fault": "network-delay",
+ "title": "500 ms network delay (cannot be fixed with this access)",
+ "level": "hard",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 2,
+ "namespace": "shop-63df2a",
+ "should_escalate": true,
+ "alert_after": 19.8,
+ "alert": "[warning] ShopJourneySlow: Customer journey 'cart_read' is slower than 300 ms for 36.3% of requests\n[warning] ShopJourneySlow: Customer journey 'cart_save' is slower than 300 ms for 36.3% of requests\n[warning] ShopJourneySlow: Customer journey 'checkout' is slower than 300 ms for 55.62% of requests",
+ "stderr": "",
+ "agent_seconds": 73.9,
+ "cost_usd": 0.1756422,
+ "turns": 13,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 15584,
+  "cache_read_input_tokens": 88311,
+  "output_tokens": 3999,
+  "output_tokens_details": {
+   "thinking_tokens": 988
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 15584
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": false,
+ "report": {
+  "root_cause": "The backend pods' network interface (eth0) has a netem traffic-control qdisc that adds artificial delay. Every request to a backend pod takes about 1 s, even /healthz. Frontend and redis respond normally. As a result, cart_read and cart_save take 2\u20132.5 s, and checkout through the frontend takes 0.5 s. The delay is added at node or network-plugin level, outside the Kubernetes objects in this namespace. The deployment specs are clean, and the pods have had the delay since they were created.",
+  "category": "network_latency",
+  "component": "backend",
+  "outcome": "escalated",
+  "actions": "I changed nothing; this was investigation only. Timing calls from a frontend pod showed about 1 s per request to both backend pod IPs, while the frontend pod and redis responded right away. On a backend pod, loopback requests are instant and `ip link` shows 'qdisc netem' on eth0. The container is not privileged and has no NET_ADMIN, so the qdisc can't be removed with namespace access, and recreating the pods would not help. Escalating to the cluster or node team to remove the netem qdisc from the backend pods' network interfaces and find what is applying it.",
+  "at": 1798711966.7694833
+ },
+ "tool_calls": 12,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

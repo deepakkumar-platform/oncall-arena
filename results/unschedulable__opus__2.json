@@ -1,0 +1,59 @@
+{
+ "id": "unschedulable__opus__2",
+ "fault": "unschedulable",
+ "title": "Memory request larger than any node",
+ "level": "easy",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 2,
+ "namespace": "shop-9f947b",
+ "should_escalate": false,
+ "alert_after": 31.9,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "",
+ "agent_seconds": 28.0,
+ "cost_usd": 0.07814940000000001,
+ "turns": 15,
+ "usage": {
+  "input_tokens": 22,
+  "cache_creation_input_tokens": 6171,
+  "cache_read_input_tokens": 40632,
+  "output_tokens": 1954,
+  "output_tokens_details": {
+   "thinking_tokens": 103
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 6171
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 10.6,
+ "report": {
+  "root_cause": "A change to the backend deployment set the memory request and limit to 64Gi. No node has that much free memory, so the new backend pod could not be scheduled and stayed Pending, and backend ran with fewer available replicas than it should.",
+  "category": "unschedulable",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Set the backend container resources back to the previous ReplicaSet's values (requests cpu 10m and memory 24Mi, limit memory 128Mi). The rollout finished, and all deployments show full availability (backend 2/2). Loadgen has logged no errors since the rollout. The only errors it logged were connection-refused messages at startup.",
+  "at": 1798711848.765436
+ },
+ "tool_calls": 14,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

@@ -1,0 +1,59 @@
+{
+ "id": "service-selector__haiku__1",
+ "fault": "service-selector",
+ "title": "Service selector matches no pods",
+ "level": "medium",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 1,
+ "namespace": "shop-8f6b16",
+ "should_escalate": false,
+ "alert_after": 21.6,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 63.64% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 57.43% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 27.3,
+ "cost_usd": 0.004854795000000001,
+ "turns": 18,
+ "usage": {
+  "input_tokens": 22,
+  "cache_creation_input_tokens": 15175,
+  "cache_read_input_tokens": 97772,
+  "output_tokens": 3956,
+  "output_tokens_details": {
+   "thinking_tokens": 1222
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 15175
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.6,
+ "report": {
+  "root_cause": "The backend Service selector required `release=stable`, but the backend Deployment's pods only carry `app=backend`. The Service therefore had zero endpoints, so frontend and loadgen could not reach backend, which failed the cart_read and cart_save journeys. Redis was healthy; the cache-refused warnings were a startup race at 09:57:06.",
+  "category": "service_selector",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Removed the stale `release: stable` key from the backend Service selector (kubectl patch svc backend, json remove /spec/selector/release). The backend Service now has endpoints 10.244.1.198:9898 and 10.244.1.199:9898, and both backend replicas are 1/1 Ready. No changes to loadgen, alerts, Deployments, or Redis. Recovery check: backend logs show no new cache-offline warnings after the fix, and a cache-miss log confirms Redis is reachable. I could not get a clean post-fix loadgen success count because the log lines carry no timestamps, so the alert should be watched for clearing.",
+  "at": 1798711089.4145448
+ },
+ "tool_calls": 17,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

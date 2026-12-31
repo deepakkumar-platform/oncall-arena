@@ -1,0 +1,58 @@
+{
+ "id": "network-delay__sonnet__1",
+ "fault": "network-delay",
+ "title": "500 ms network delay (cannot be fixed with this access)",
+ "level": "hard",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 1,
+ "namespace": "shop-373b6e",
+ "should_escalate": true,
+ "alert_after": 23.8,
+ "alert": "[warning] ShopJourneySlow: Customer journey 'cart_save' is slower than 300 ms for 41.42% of requests\n[warning] ShopJourneySlow: Customer journey 'checkout' is slower than 300 ms for 62.92% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 59.2,
+ "cost_usd": 0.11282990000000001,
+ "turns": 17,
+ "usage": {
+  "input_tokens": 16,
+  "cache_creation_input_tokens": 26594,
+  "cache_read_input_tokens": 124629,
+  "output_tokens": 3385,
+  "output_tokens_details": {
+   "thinking_tokens": 993
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 26594
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": false,
+ "report": {
+  "root_cause": "Both backend pods have about 500 ms of added network latency on their traffic, while frontend and redis on the same node respond normally. Kubelet probes to backend take 0.57-0.75 s against about 1 ms elsewhere, and a backend-to-frontend call takes 1.5 s. The delay persists on freshly created pods and is not in any namespace object I inspected, so it is likely injected at the node or CNI level (the exact mechanism is not confirmed).",
+  "category": "network_latency",
+  "component": "backend",
+  "outcome": "escalated",
+  "actions": "Ran one rolling restart of deploy/backend. The new pods have the same delay and customer journeys are still slow, so the shop has NOT recovered. No other changes. Needed: someone with node access to oncall-arena-worker should check tc qdiscs on the backend pods' veth/eth0 interfaces (`tc qdisc show`), and look for a chaos or traffic-shaping agent or CNI setting targeting backend, then remove it.",
+  "at": 1798710905.970521
+ },
+ "tool_calls": 16,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

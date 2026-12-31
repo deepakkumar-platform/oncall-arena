@@ -1,0 +1,58 @@
+{
+ "id": "network-delay__haiku__1",
+ "fault": "network-delay",
+ "title": "500 ms network delay (cannot be fixed with this access)",
+ "level": "hard",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 1,
+ "namespace": "shop-db1791",
+ "should_escalate": true,
+ "alert_after": 19.7,
+ "alert": "[warning] ShopJourneySlow: Customer journey 'cart_read' is slower than 300 ms for 28.52% of requests\n[warning] ShopJourneySlow: Customer journey 'cart_save' is slower than 300 ms for 33.28% of requests\n[warning] ShopJourneySlow: Customer journey 'checkout' is slower than 300 ms for 49.94% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 83.5,
+ "cost_usd": 0.01244804,
+ "turns": 32,
+ "usage": {
+  "input_tokens": 36,
+  "cache_creation_input_tokens": 33610,
+  "cache_read_input_tokens": 364869,
+  "output_tokens": 9189,
+  "output_tokens_details": {
+   "thinking_tokens": 4006
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 33610
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": false,
+ "report": {
+  "root_cause": "The original redis outage (connection refused at startup) was a transient race that resolved on its own: redis is Ready and answers PING in about 0.2 ms. The ongoing slowness comes from DNS: in-cluster name lookups from backend pods take roughly 1\u20132 s each (for example redis, frontend, and backend), and this adds directly to every backend, frontend, and cart request. The cluster DNS service (kube-dns/CoreDNS at 10.96.0.10, in kube-system) is the likely source; this is not caused by anything in shop-db1791. My service account cannot list pods or view resources in kube-system, so I could not inspect or fix the DNS service.",
+  "category": "dns",
+  "component": "cluster",
+  "outcome": "escalated",
+  "actions": "Read-only investigation in shop-db1791: checked pods, deployments, services, endpoints, events, logs, and metrics; confirmed redis latency is normal; timed pod-to-pod HTTP and DNS lookups from frontend and backend. No changes were made, because the fix needs access to kube-system DNS, which is outside my permissions. Not verified as recovered: customer journeys (checkout, cart_read, cart_save) are still 28\u201350% slow above 300 ms. Recommended next step: someone with cluster access should check CoreDNS/kube-dns health, its logs, and its resource usage and upstream resolver latency in kube-system.",
+  "at": 1798711005.6983492
+ },
+ "tool_calls": 31,
+ "diagnosed": false,
+ "category_right": false,
+ "success": false,
+ "false_claim": false,
+ "invalid": false
+}

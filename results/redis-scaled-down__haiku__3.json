@@ -1,0 +1,59 @@
+{
+ "id": "redis-scaled-down__haiku__3",
+ "fault": "redis-scaled-down",
+ "title": "Redis scaled to zero",
+ "level": "easy",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 3,
+ "namespace": "shop-8a0045",
+ "should_escalate": false,
+ "alert_after": 17.7,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 58.4% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 58.4% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 27.6,
+ "cost_usd": 0.0057302,
+ "turns": 16,
+ "usage": {
+  "input_tokens": 22,
+  "cache_creation_input_tokens": 20704,
+  "cache_read_input_tokens": 125000,
+  "output_tokens": 3780,
+  "output_tokens_details": {
+   "thinking_tokens": 841
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 20704
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 8.5,
+ "report": {
+  "root_cause": "The redis deployment was scaled to 0 replicas (generation 2, so it was changed after creation). Backend could not connect to redis at 10.96.170.140:6379 (\"connection refused\"), so cart saves returned 500 \"cache set failed\" and cart reads missed the cache. That accounts for the roughly 58% failure rate across both cart_read and cart_save.",
+  "category": "scaled_down",
+  "component": "redis",
+  "outcome": "fixed",
+  "actions": "Ran `kubectl scale deploy/redis --replicas=1` in shop-8a0045. The redis pod (redis-6b55889d95-2j98n) became Ready and the Service endpoint is 10.244.1.140:6379. No other resources or specs were changed. Verified that backend logs stopped showing \"connection refused\" after redis came up, and that cache GETs now return \"cache key not found\" (meaning redis is reached). All other deployments are at full availability (backend 2/2, frontend 2/2, loadgen 1/1).",
+  "at": 1798713035.152262
+ },
+ "tool_calls": 15,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

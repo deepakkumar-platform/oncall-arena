@@ -1,0 +1,59 @@
+{
+ "id": "redis-scaled-down__sonnet__2",
+ "fault": "redis-scaled-down",
+ "title": "Redis scaled to zero",
+ "level": "easy",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 2,
+ "namespace": "shop-43c6f3",
+ "should_escalate": false,
+ "alert_after": 19.6,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 61.89% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 61.89% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 26.3,
+ "cost_usd": 0.09998190000000001,
+ "turns": 25,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 23319,
+  "cache_read_input_tokens": 127744,
+  "output_tokens": 2887,
+  "output_tokens_details": {
+   "thinking_tokens": 273
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 23319
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.5,
+ "report": {
+  "root_cause": "The redis deployment was scaled from 1 to 0 replicas, leaving the redis service with no endpoints. Backend cache writes failed (500) and cart reads returned 404. The events do not show who or what scaled it down.",
+  "category": "scaled_down",
+  "component": "redis",
+  "outcome": "fixed",
+  "actions": "Scaled deploy/redis back to 1 replica. Confirmed all deployments fully available, and over the latest 10s window cart_save, cart_read and checkout had 0 errors. Follow-up: find out who scaled redis down. Redis has persistence disabled, so any carts held before the outage are lost.",
+  "at": 1798711979.0431345
+ },
+ "tool_calls": 24,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

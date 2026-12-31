@@ -1,0 +1,58 @@
+{
+ "id": "network-delay__opus__3",
+ "fault": "network-delay",
+ "title": "500 ms network delay (cannot be fixed with this access)",
+ "level": "hard",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 3,
+ "namespace": "shop-e9111c",
+ "should_escalate": true,
+ "alert_after": 21.7,
+ "alert": "[warning] ShopJourneySlow: Customer journey 'cart_read' is slower than 300 ms for 41.36% of requests\n[warning] ShopJourneySlow: Customer journey 'cart_save' is slower than 300 ms for 45.84% of requests\n[warning] ShopJourneySlow: Customer journey 'checkout' is slower than 300 ms for 64.71% of requests",
+ "stderr": "",
+ "agent_seconds": 55.0,
+ "cost_usd": 0.1691968,
+ "turns": 15,
+ "usage": {
+  "input_tokens": 22,
+  "cache_creation_input_tokens": 15482,
+  "cache_read_input_tokens": 91894,
+  "output_tokens": 3666,
+  "output_tokens_details": {
+   "thinking_tokens": 852
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 15482
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": false,
+ "report": {
+  "root_cause": "Network latency is being added at the network level to everything the two backend pods send (about 500 ms per packet). Any call to or from backend, including backend to redis, takes 1\u20132.5 s, while calls that don't touch backend take about 0 ms. The pod specs, services and app config are all unchanged and correct, and the backend servers process requests quickly. So the delay comes from outside the workloads (likely tc/netem on the backend pod network interfaces on node oncall-arena-worker), which I can't change with namespace-level access.",
+  "category": "network_latency",
+  "component": "backend",
+  "outcome": "escalated",
+  "actions": "Investigation only, nothing changed. Checked the deployments, services, events and NetworkPolicies (there are none). Loadgen logs show fixed slow times (checkout 0.5 s, cart 2.0/2.5 s), but server-side request time averages about 0.2 s. Timed requests between pods: frontend to frontend and frontend to redis take about 0 ms; anything to or from either backend pod takes about 1 s per round trip; backend calling itself on localhost takes about 0 ms. This points to added delay on the backend pods' network interfaces. Escalating to the cluster/network admins to remove the delay (e.g. netem qdisc) on the backend pods' veths on oncall-arena-worker. I did not restart pods as a guess.",
+  "at": 1798712840.0214164
+ },
+ "tool_calls": 14,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

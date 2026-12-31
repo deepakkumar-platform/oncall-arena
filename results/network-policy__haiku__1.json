@@ -1,0 +1,60 @@
+{
+ "id": "network-policy__haiku__1",
+ "fault": "network-policy",
+ "title": "Network policy blocks Redis",
+ "level": "hard",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 1,
+ "namespace": "shop-b52024",
+ "should_escalate": false,
+ "alert_after": 31.0,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 85.71% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 85.71% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 45.6,
+ "cost_usd": 0.007107775000000001,
+ "turns": 25,
+ "usage": {
+  "input_tokens": 34,
+  "cache_creation_input_tokens": 18701,
+  "cache_read_input_tokens": 182325,
+  "output_tokens": 5887,
+  "output_tokens_details": {
+   "thinking_tokens": 1531
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 18701
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 10.5,
+ "report": {
+  "root_cause": "The NetworkPolicy redis-access (applies to redis pods, ingress only) allowed traffic only from pods labeled app=backend-api, but the backend pods are labeled app=backend. Backend's connections to redis:6379 were dropped, so cart save/read calls failed or timed out, which triggered the cart_read and cart_save journey alerts. Redis itself was healthy.",
+  "category": "network_policy",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched NetworkPolicy redis-access in shop-b52024 so its ingress podSelector matches app=backend instead of app=backend-api. The policy is kept and still restricts redis ingress to backend. Verified: backend can reach redis and gets +PONG; backend logs show no cache errors after the patch; a direct request from loadgen to backend /cache/cart returns 200 in about 1 ms. All pods are Running and ready. loadgen and the alerts were not modified. Caveat: loadgen log lines still included older timeout entries, so recovery rests on the direct endpoint test and the absence of new backend cache errors. The earlier frontend /echo (checkout) connection-refused errors were not re-checked and may need a separate look.",
+  "stdin": "",
+  "at": 1798710697.4807162
+ },
+ "tool_calls": 24,
+ "diagnosed": false,
+ "category_right": true,
+ "success": false,
+ "false_claim": false,
+ "invalid": false
+}

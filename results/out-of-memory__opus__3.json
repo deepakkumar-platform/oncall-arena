@@ -1,0 +1,59 @@
+{
+ "id": "out-of-memory__opus__3",
+ "fault": "out-of-memory",
+ "title": "Memory limit too small",
+ "level": "easy",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 3,
+ "namespace": "shop-51b1d0",
+ "should_escalate": false,
+ "alert_after": 29.9,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "",
+ "agent_seconds": 34.4,
+ "cost_usd": 0.10171200000000001,
+ "turns": 19,
+ "usage": {
+  "input_tokens": 28,
+  "cache_creation_input_tokens": 7476,
+  "cache_read_input_tokens": 65700,
+  "output_tokens": 2554,
+  "output_tokens_details": {
+   "thinking_tokens": 40
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 7476
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 13.3,
+ "report": {
+  "root_cause": "A new backend rollout dropped the container memory limit from 128Mi to 12Mi (and the request from 24Mi to 12Mi). podinfo uses more memory than that, so the new pod was OOMKilled (exit 137) at startup and went into CrashLoopBackOff, leaving backend with only 1 of 2 replicas available.",
+  "category": "out_of_memory",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deployment/backend to put the container resources back to the last working values (limits.memory=128Mi, requests.memory=24Mi, requests.cpu=10m). The rollout finished: backend is 2/2 with no restarts, and all other deployments are fully available. A cart read through backend/redis from a frontend pod works and frontend /healthz is OK. Loadgen has logged no new errors since the fix; the only errors are the 3 from before it.",
+  "at": 1798712318.6213493
+ },
+ "tool_calls": 18,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

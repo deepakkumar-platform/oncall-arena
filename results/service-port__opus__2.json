@@ -1,0 +1,59 @@
+{
+ "id": "service-port__opus__2",
+ "fault": "service-port",
+ "title": "Service sends traffic to a wrong port",
+ "level": "medium",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 2,
+ "namespace": "shop-ff8fbc",
+ "should_escalate": false,
+ "alert_after": 19.7,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 60% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 60% of requests",
+ "stderr": "",
+ "agent_seconds": 24.2,
+ "cost_usd": 0.1011986,
+ "turns": 13,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 10088,
+  "cache_read_input_tokens": 61193,
+  "output_tokens": 1922,
+  "output_tokens_details": {
+   "thinking_tokens": 90
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 10088
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.6,
+ "report": {
+  "root_cause": "The backend Service had targetPort 9899, but the backend pods (podinfo) listen on 9898. Requests through the backend Service were refused, so cart_save and cart_read failed.",
+  "category": "service_port",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched service/backend so spec.ports[0].targetPort is 9898 instead of 9899. Checked that the endpoints now point to :9898, that all deployments have full replicas available, and that cart journey error counters have stopped rising while ok counts go up.",
+  "at": 1798712024.440334
+ },
+ "tool_calls": 12,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

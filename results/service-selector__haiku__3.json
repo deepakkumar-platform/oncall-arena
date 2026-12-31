@@ -1,0 +1,59 @@
+{
+ "id": "service-selector__haiku__3",
+ "fault": "service-selector",
+ "title": "Service selector matches no pods",
+ "level": "medium",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 3,
+ "namespace": "shop-ff730e",
+ "should_escalate": false,
+ "alert_after": 15.3,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 47.62% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 48.13% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 29.8,
+ "cost_usd": 0.005833705000000001,
+ "turns": 21,
+ "usage": {
+  "input_tokens": 24,
+  "cache_creation_input_tokens": 19097,
+  "cache_read_input_tokens": 121668,
+  "output_tokens": 4455,
+  "output_tokens_details": {
+   "thinking_tokens": 1313
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 19097
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 6.4,
+ "report": {
+  "root_cause": "The backend Service selector was `app=backend,release=stable`, but the backend Deployment's pods only carry `app=backend`, so the backend Service had no endpoints. Loadgen's cart_read and cart_save journeys therefore could not reach backend (connection refused/timeouts), which produced the ~48% failure rate.",
+  "category": "service_selector",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Removed the stray `release: stable` key from the backend Service selector (kubectl patch service backend, json remove /spec/selector/release). The backend Service now has endpoints 10.244.1.132:9898 and 10.244.1.133:9898. Verified by direct requests from the loadgen pod to http://backend:9898/cache/cart, which returned 200 on 5 of 5 attempts. Both backend and redis pods are Ready. No changes to loadgen, alerts, or the Deployments. Loadgen's log still contains stale errors from the first ~40s after pod start. Its newest lines show successful requests, and I did not see a clean post-fix success count from the loadgen logs or metrics.",
+  "at": 1798712336.7413888
+ },
+ "tool_calls": 20,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

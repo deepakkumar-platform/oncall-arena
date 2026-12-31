@@ -1,0 +1,59 @@
+{
+ "id": "wrong-redis-host__sonnet__1",
+ "fault": "wrong-redis-host",
+ "title": "Backend uses a wrong Redis address",
+ "level": "medium",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 1,
+ "namespace": "shop-303aba",
+ "should_escalate": false,
+ "alert_after": 25.9,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 59.94% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 59.94% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 28.6,
+ "cost_usd": 0.0916395,
+ "turns": 22,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 20936,
+  "cache_read_input_tokens": 124295,
+  "output_tokens": 2683,
+  "output_tokens_details": {
+   "thinking_tokens": 310
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 20936
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 10.5,
+ "report": {
+  "root_cause": "The backend Deployment was configured with --cache-server=tcp://redis-master:6379, a hostname that does not resolve (the Redis service is named redis), so cart save and read failed.",
+  "category": "app_config",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched the backend Deployment's cache-server argument to tcp://redis:6379 and let it roll out (2/2 available). Verified cart_save and cart_read at 15 ok and 0 errors over the latest 15s window, with no loadgen errors logged after the rollout.",
+  "at": 1798710595.6193836
+ },
+ "tool_calls": 21,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

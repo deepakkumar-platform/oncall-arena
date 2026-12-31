@@ -1,0 +1,59 @@
+{
+ "id": "unschedulable__sonnet__1",
+ "fault": "unschedulable",
+ "title": "Memory request larger than any node",
+ "level": "easy",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 1,
+ "namespace": "shop-926c01",
+ "should_escalate": false,
+ "alert_after": 34.2,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 22.8,
+ "cost_usd": 0.0644275,
+ "turns": 20,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 13033,
+  "cache_read_input_tokens": 76750,
+  "output_tokens": 2413,
+  "output_tokens_details": {
+   "thinking_tokens": 184
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 13033
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.7,
+ "report": {
+  "root_cause": "A backend rollout (revision 2) raised the container's memory request and limit from 24Mi/128Mi to 64Gi. No node could fit the new pod (FailedScheduling: Insufficient memory on one node, untolerated taint on the other), so the rollout stalled with 1 of 2 replicas available.",
+  "category": "unschedulable",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend resources back to the revision 1 values (requests cpu 10m, memory 24Mi; limit memory 128Mi). The rollout completed with 2/2 available. Over the last 1m, loadgen metrics showed about 59 ok, 0 error and 0 slow for each of checkout, cart_save and cart_read.",
+  "at": 1798710764.2130356
+ },
+ "tool_calls": 19,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

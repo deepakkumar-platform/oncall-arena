@@ -1,0 +1,59 @@
+{
+ "id": "bad-liveness__opus__2",
+ "fault": "bad-liveness",
+ "title": "Liveness probe checks a wrong port",
+ "level": "medium",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 2,
+ "namespace": "shop-91e1f2",
+ "should_escalate": false,
+ "alert_after": 38.1,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 50% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 60% of requests\n[critical] ShopJourneyFailing: Customer journey 'checkout' is failing for 64% of requests\n[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "",
+ "agent_seconds": 38.6,
+ "cost_usd": 0.1512498,
+ "turns": 22,
+ "usage": {
+  "input_tokens": 32,
+  "cache_creation_input_tokens": 14219,
+  "cache_read_input_tokens": 127134,
+  "output_tokens": 2730,
+  "output_tokens_details": {
+   "thinking_tokens": 135
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 14219
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.5,
+ "report": {
+  "root_cause": "Backend deployment revision 2 changed the liveness probe to port 9797 (the app listens on 9898/main), with failureThreshold=1 and period=2s. The kubelet kept killing both backend pods, so they were in CrashLoopBackOff and the cart and checkout journeys failed.",
+  "category": "liveness_probe",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched the backend deployment's livenessProbe back to the previous working settings: httpGet /healthz on port main (9898), period 10s, failureThreshold 3. The rollout finished with 2/2 backend replicas available and no restarts. A direct echo call to the backend works, loadgen's ok counters are rising, and no new errors have appeared.",
+  "at": 1798711677.5193226
+ },
+ "tool_calls": 21,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

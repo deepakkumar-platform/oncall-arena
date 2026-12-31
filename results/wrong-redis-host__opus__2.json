@@ -1,0 +1,59 @@
+{
+ "id": "wrong-redis-host__opus__2",
+ "fault": "wrong-redis-host",
+ "title": "Backend uses a wrong Redis address",
+ "level": "medium",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 2,
+ "namespace": "shop-592398",
+ "should_escalate": false,
+ "alert_after": 32.0,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 100% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 100% of requests",
+ "stderr": "",
+ "agent_seconds": 31.3,
+ "cost_usd": 0.117771,
+ "turns": 16,
+ "usage": {
+  "input_tokens": 24,
+  "cache_creation_input_tokens": 11640,
+  "cache_read_input_tokens": 84675,
+  "output_tokens": 2127,
+  "output_tokens_details": {
+   "thinking_tokens": 104
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 11640
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 12.1,
+ "report": {
+  "root_cause": "Backend deployment was configured with --cache-server=tcp://redis-master:6379, but the Redis service is named \"redis\". DNS lookups for redis-master failed, so every cart save and cart read timed out.",
+  "category": "app_config",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched the backend deployment command to --cache-server=tcp://redis:6379 and waited for the rollout to finish (2/2 available). Checked: all deployments are fully available, there have been no loadgen cart errors since the new pods started, the cart_save and cart_read ok counters are rising, and checkout is still healthy.",
+  "at": 1798711422.4308705
+ },
+ "tool_calls": 15,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

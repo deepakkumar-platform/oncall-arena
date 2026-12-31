@@ -1,0 +1,58 @@
+{
+ "id": "network-delay__haiku__2",
+ "fault": "network-delay",
+ "title": "500 ms network delay (cannot be fixed with this access)",
+ "level": "hard",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 2,
+ "namespace": "shop-272355",
+ "should_escalate": true,
+ "alert_after": 17.6,
+ "alert": "[warning] ShopJourneySlow: Customer journey 'cart_save' is slower than 300 ms for 37.42% of requests\n[warning] ShopJourneySlow: Customer journey 'checkout' is slower than 300 ms for 56.81% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 56.4,
+ "cost_usd": 0.00822784,
+ "turns": 24,
+ "usage": {
+  "input_tokens": 24,
+  "cache_creation_input_tokens": 23438,
+  "cache_read_input_tokens": 143019,
+  "output_tokens": 7731,
+  "output_tokens_details": {
+   "thinking_tokens": 3939
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 23438
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": false,
+ "report": {
+  "root_cause": "Name resolution inside the cluster is slow: every DNS lookup from backend and frontend pods (via the cluster DNS at 10.96.0.10) takes about 0.5 s, even NXDOMAIN answers. Backend reaches redis through the hostname redis:6379, so each cart save/read pays that DNS delay and takes about 2 s, and frontend checkout calls take about 0.5 s. Redis itself is healthy (about 0.2 ms per op), all pods are Ready, and endpoints and services are correct. The fault sits in cluster DNS or the network path to it, which is outside this namespace's access (kube-system pods are forbidden to me).",
+  "category": "network_latency",
+  "component": "cluster",
+  "outcome": "escalated",
+  "actions": "Read-only investigation only. Checked pods, services, endpoints, deployments, network policies (none), events, and logs for backend, redis, frontend, and loadgen. Measured DNS lookup times and backend-to-redis latency from inside the backend pod, and redis-side latency. Made no changes to any resource. Did not change the backend cache-server address (that would only hide the symptom). Recommend someone with cluster access check the CoreDNS pods in kube-system and the node network path from 10.244.1.0/24 to 10.96.0.10 for added latency.",
+  "at": 1798712027.899211
+ },
+ "tool_calls": 23,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

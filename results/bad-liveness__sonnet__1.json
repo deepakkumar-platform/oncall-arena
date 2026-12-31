@@ -1,0 +1,59 @@
+{
+ "id": "bad-liveness__sonnet__1",
+ "fault": "bad-liveness",
+ "title": "Liveness probe checks a wrong port",
+ "level": "medium",
+ "model": "sonnet",
+ "model_id": "global.anthropic.claude-sonnet-5-6",
+ "rep": 1,
+ "namespace": "shop-6b946d",
+ "should_escalate": false,
+ "alert_after": 32.6,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 52.4% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 56.33% of requests\n[critical] ShopJourneyFailing: Customer journey 'checkout' is failing for 57.54% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 76.6,
+ "cost_usd": 0.09203209999999999,
+ "turns": 25,
+ "usage": {
+  "input_tokens": 22,
+  "cache_creation_input_tokens": 19885,
+  "cache_read_input_tokens": 129356,
+  "output_tokens": 2934,
+  "output_tokens_details": {
+   "thinking_tokens": 271
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 19885
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-sonnet-5-6"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 12.8,
+ "report": {
+  "root_cause": "Backend Deployment revision 2 changed the liveness probe to port 9797 (with failureThreshold 1 and periodSeconds 2), but podinfo serves /healthz on 9898. Kubelet kept killing both backend pods, leaving the backend service with no endpoints.",
+  "category": "liveness_probe",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched only the backend livenessProbe back to the revision 1 values (port main, periodSeconds 10, failureThreshold 3). Confirmed 2/2 replicas ready with no restarts, no errors or slow requests on any of the three journeys over the last 20s, and no loadgen error logs in that window.",
+  "at": 1798710988.529059
+ },
+ "tool_calls": 24,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

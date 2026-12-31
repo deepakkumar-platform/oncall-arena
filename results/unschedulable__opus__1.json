@@ -1,0 +1,59 @@
+{
+ "id": "unschedulable__opus__1",
+ "fault": "unschedulable",
+ "title": "Memory request larger than any node",
+ "level": "easy",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 1,
+ "namespace": "shop-c23d90",
+ "should_escalate": false,
+ "alert_after": 44.5,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "",
+ "agent_seconds": 25.5,
+ "cost_usd": 0.077431,
+ "turns": 12,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 6581,
+  "cache_read_input_tokens": 35330,
+  "output_tokens": 1869,
+  "output_tokens_details": {
+   "thinking_tokens": 184
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 6581
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.7,
+ "report": {
+  "root_cause": "The backend Deployment was changed to request 64Gi of memory (it used to request 24Mi). No node could fit that, so the new backend pod stayed Pending (Insufficient memory) and backend had fewer replicas available than it should.",
+  "category": "unschedulable",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend so its container resources match the last working ReplicaSet again (requests cpu 10m / memory 24Mi, limit memory 128Mi). The rollout finished and backend is 2/2 available; all other deployments are healthy. Loadgen logged only one error, a 'connection refused' to frontend that looks like a startup leftover, and no new errors after the fix.",
+  "at": 1798711354.213063
+ },
+ "tool_calls": 11,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

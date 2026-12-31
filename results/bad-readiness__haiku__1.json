@@ -1,0 +1,59 @@
+{
+ "id": "bad-readiness__haiku__1",
+ "fault": "bad-readiness",
+ "title": "Readiness probe uses a wrong path",
+ "level": "medium",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 1,
+ "namespace": "shop-0cfc45",
+ "should_escalate": false,
+ "alert_after": 34.4,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 30.3,
+ "cost_usd": 0.004873725000000001,
+ "turns": 22,
+ "usage": {
+  "input_tokens": 28,
+  "cache_creation_input_tokens": 12799,
+  "cache_read_input_tokens": 101455,
+  "output_tokens": 4513,
+  "output_tokens_details": {
+   "thinking_tokens": 1096
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 12799
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 13.3,
+ "report": {
+  "root_cause": "The backend Deployment's revision 2 changed the readiness probe path from /readyz to /ready. podinfo 6.9.0 does not serve /ready (it returns 404), so the new backend pod never became Ready and the rollout stalled with 1 of 2 replicas available. The old pod kept serving, but capacity was reduced.",
+  "category": "readiness_probe",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deployment/backend in shop-0cfc45 to set the readinessProbe httpGet path back to /readyz, matching the previous ReplicaSet. The rollout completed and both backend replicas (ReplicaSet 8564987479) are 1/1 Ready. The stuck pod from the bad ReplicaSet (86d6cf9457) was scaled to 0 by the rollout. Frontend, redis, and loadgen were not changed. Post-fix checks: no 5xx responses in the last 3 minutes and redis is accepting connections. One loadgen log line reported a cart_read 404 after the fix; I could not tie it to an ongoing failure and saw no further errors.",
+  "at": 1798710608.5961142
+ },
+ "tool_calls": 21,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

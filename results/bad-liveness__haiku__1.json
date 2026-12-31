@@ -1,0 +1,59 @@
+{
+ "id": "bad-liveness__haiku__1",
+ "fault": "bad-liveness",
+ "title": "Liveness probe checks a wrong port",
+ "level": "medium",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 1,
+ "namespace": "shop-9cd2a0",
+ "should_escalate": false,
+ "alert_after": 34.1,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 49.54% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 34.07% of requests\n[critical] ShopJourneyFailing: Customer journey 'checkout' is failing for 47.34% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 31.6,
+ "cost_usd": 0.0063837550000000005,
+ "turns": 21,
+ "usage": {
+  "input_tokens": 26,
+  "cache_creation_input_tokens": 20569,
+  "cache_read_input_tokens": 157103,
+  "output_tokens": 4478,
+  "output_tokens_details": {
+   "thinking_tokens": 992
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 20569
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 13.1,
+ "report": {
+  "root_cause": "The backend Deployment's liveness probe targeted port 9797 (/healthz), but podinfo only serves on 9898 in this configuration. The kubelet saw connection refused and killed the backend container every few seconds, so both backend pods stayed in CrashLoopBackOff with no ready endpoints. Frontend's calls to backend and loadgen's cart calls then failed with connection refused.",
+  "category": "liveness_probe",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deployment/backend livenessProbe.httpGet.port from 9797 to \"main\" (9898), matching the readiness probe, path /healthz. The rollout completed, and both backend pods are 1/1 Running with 0 restarts. Frontend-to-backend /healthz returned OK, and loadgen's /cache/cart call returned HTTP 200. No new backend-call failures were logged after the new pods started. Loadgen, redis, frontend, and alerts were not changed.",
+  "at": 1798710609.545855
+ },
+ "tool_calls": 20,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

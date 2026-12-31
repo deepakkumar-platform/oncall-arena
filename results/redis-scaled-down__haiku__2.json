@@ -1,0 +1,59 @@
+{
+ "id": "redis-scaled-down__haiku__2",
+ "fault": "redis-scaled-down",
+ "title": "Redis scaled to zero",
+ "level": "easy",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 2,
+ "namespace": "shop-07cd2d",
+ "should_escalate": false,
+ "alert_after": 23.6,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 68.18% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 68.18% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 30.6,
+ "cost_usd": 0.005544319999999999,
+ "turns": 22,
+ "usage": {
+  "input_tokens": 28,
+  "cache_creation_input_tokens": 16050,
+  "cache_read_input_tokens": 130627,
+  "output_tokens": 4458,
+  "output_tokens_details": {
+   "thinking_tokens": 1105
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 16050
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 10.0,
+ "report": {
+  "root_cause": "The redis deployment in shop-07cd2d was scaled to 0 replicas (generation 2, no explanation annotated), so backend could not reach redis at 10.96.42.99:6379 (\"connection refused\"). Backend cache writes failed with 500s on cart_save, and cart_read then missed because nothing was stored, which gave the 404s and the failing cart_read/cart_save journeys.",
+  "category": "scaled_down",
+  "component": "redis",
+  "outcome": "fixed",
+  "actions": "Ran `kubectl scale deploy/redis --replicas=1` in shop-07cd2d, restoring the documented single replica. The redis pod became 1/1 Ready and began accepting connections at 10:04:43. No backend \"cache set failed\" errors appeared after that point. I did not change loadgen, backend, frontend, or the alerts. Caveat: the logs I could query showed no new customer traffic after the fix, so the journey success rate was not directly confirmed; the metrics query returned no series.",
+  "at": 1798711503.62803
+ },
+ "tool_calls": 21,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

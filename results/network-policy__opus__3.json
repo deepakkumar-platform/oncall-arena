@@ -1,0 +1,59 @@
+{
+ "id": "network-policy__opus__3",
+ "fault": "network-policy",
+ "title": "Network policy blocks Redis",
+ "level": "hard",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 3,
+ "namespace": "shop-3faec7",
+ "should_escalate": false,
+ "alert_after": 28.9,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 85.7% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 85.7% of requests",
+ "stderr": "",
+ "agent_seconds": 30.1,
+ "cost_usd": 0.109954,
+ "turns": 17,
+ "usage": {
+  "input_tokens": 24,
+  "cache_creation_input_tokens": 9863,
+  "cache_read_input_tokens": 62715,
+  "output_tokens": 2400,
+  "output_tokens_details": {
+   "thinking_tokens": 199
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 9863
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 10.4,
+ "report": {
+  "root_cause": "A new NetworkPolicy 'redis-access' only let traffic into redis from pods labelled app=backend-api. The backend pods are labelled app=backend, so their connections to redis:6379 timed out and cart_save and cart_read failed.",
+  "category": "network_policy",
+  "component": "redis",
+  "outcome": "fixed",
+  "actions": "Patched NetworkPolicy redis-access so its ingress podSelector matches app=backend instead of app=backend-api. Checked that all deployments have their full replicas (backend 2/2, frontend 2/2, redis 1/1) and that the loadgen cart journeys now succeed: the ok count keeps rising and the error count has stopped going up.",
+  "at": 1798712695.3619416
+ },
+ "tool_calls": 16,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

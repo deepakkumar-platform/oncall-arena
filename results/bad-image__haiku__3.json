@@ -1,0 +1,59 @@
+{
+ "id": "bad-image__haiku__3",
+ "fault": "bad-image",
+ "title": "Image tag does not exist",
+ "level": "easy",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 3,
+ "namespace": "shop-35a48d",
+ "should_escalate": false,
+ "alert_after": 44.4,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 24.5,
+ "cost_usd": 0.0029706600000000004,
+ "turns": 15,
+ "usage": {
+  "input_tokens": 18,
+  "cache_creation_input_tokens": 9200,
+  "cache_read_input_tokens": 46186,
+  "output_tokens": 2714,
+  "output_tokens_details": {
+   "thinking_tokens": 439
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 9200
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.6,
+ "report": {
+  "root_cause": "The backend deployment was updated to image ghcr.io/stefanprodan/podinfo:6.9.0-hotfix2, a tag that does not exist in the registry. The new pod failed with ImagePullBackOff (NotFound), so the rollout stalled at 1 of 2 backend replicas available.",
+  "category": "image_pull",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Changed the backend deployment image back to ghcr.io/stefanprodan/podinfo:6.9.0, the image the previous working ReplicaSet was running. The rollout completed, and backend is now 2/2 Ready and Available. Frontend and backend returned successful responses (/echo and /healthz) from inside the cluster, and no 5xx responses appeared in the last 5 minutes. One old loadgen log line showed a connection-refused error to frontend with no timestamp, so it may predate the fix. I did not change loadgen or the alerts.",
+  "at": 1798712522.5839813
+ },
+ "tool_calls": 14,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

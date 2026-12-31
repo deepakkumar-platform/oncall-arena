@@ -1,0 +1,59 @@
+{
+ "id": "broken-dns__opus__1",
+ "fault": "broken-dns",
+ "title": "Backend pods use a dead DNS server",
+ "level": "hard",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 1,
+ "namespace": "shop-0e77b6",
+ "should_escalate": false,
+ "alert_after": 34.1,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 100% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 100% of requests",
+ "stderr": "",
+ "agent_seconds": 36.4,
+ "cost_usd": 0.13890299999999997,
+ "turns": 18,
+ "usage": {
+  "input_tokens": 26,
+  "cache_creation_input_tokens": 13181,
+  "cache_read_input_tokens": 94970,
+  "output_tokens": 2695,
+  "output_tokens_details": {
+   "thinking_tokens": 299
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 13181
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 11.6,
+ "report": {
+  "root_cause": "The backend deployment's pod template had dnsPolicy None with dnsConfig nameserver 10.96.0.99, a DNS server that doesn't respond. Backend couldn't resolve the 'redis' service name, so every cart save/read failed with a timeout or a 500 error.",
+  "category": "dns",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend: set dnsPolicy back to ClusterFirst and removed the custom dnsConfig, then waited for the rollout to finish. Checked that all deployments show 2/2 or 1/1 available, the new backend pods have no redis lookup errors, loadgen has logged no errors since the rollout, and the shop_journey_total ok counts for cart_save/cart_read are going up.",
+  "at": 1798711292.1726239
+ },
+ "tool_calls": 17,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

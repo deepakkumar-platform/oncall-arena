@@ -1,0 +1,59 @@
+{
+ "id": "bad-readiness__opus__3",
+ "fault": "bad-readiness",
+ "title": "Readiness probe uses a wrong path",
+ "level": "medium",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 3,
+ "namespace": "shop-3406f5",
+ "should_escalate": false,
+ "alert_after": 40.0,
+ "alert": "[warning] ShopDeploymentUnavailable: Deployment 'backend' has fewer available replicas than it should",
+ "stderr": "",
+ "agent_seconds": 25.5,
+ "cost_usd": 0.08127219999999999,
+ "turns": 13,
+ "usage": {
+  "input_tokens": 20,
+  "cache_creation_input_tokens": 7456,
+  "cache_read_input_tokens": 45961,
+  "output_tokens": 1736,
+  "output_tokens_details": {
+   "thinking_tokens": 106
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 7456
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.8,
+ "report": {
+  "root_cause": "Backend revision 2 changed the readinessProbe path from /readyz to /ready, which podinfo doesn't serve. The new backend pod never became Ready, so the deployment had fewer available replicas than it should.",
+  "category": "readiness_probe",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched deploy/backend to set the readinessProbe httpGet path back to /readyz. The rollout finished: backend is 2/2 available with 2 endpoints, and loadgen has logged no errors since.",
+  "at": 1798712550.9518287
+ },
+ "tool_calls": 12,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

@@ -1,0 +1,59 @@
+{
+ "id": "redis-scaled-down__haiku__1",
+ "fault": "redis-scaled-down",
+ "title": "Redis scaled to zero",
+ "level": "easy",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 1,
+ "namespace": "shop-a92b00",
+ "should_escalate": false,
+ "alert_after": 25.8,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 81.82% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 81.65% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 51.2,
+ "cost_usd": 0.010758845000000001,
+ "turns": 30,
+ "usage": {
+  "input_tokens": 38,
+  "cache_creation_input_tokens": 31285,
+  "cache_read_input_tokens": 312842,
+  "output_tokens": 7432,
+  "output_tokens_details": {
+   "thinking_tokens": 2739
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 31285
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.5,
+ "report": {
+  "root_cause": "The redis deployment was scaled to 0 replicas (an earlier change moved its ReplicaSet from 1 to 0). Backend's cache calls to redis at 10.96.203.91:6379 were refused, so cart saves returned HTTP 500 and cart reads missed with 404, failing both cart journeys.",
+  "category": "scaled_down",
+  "component": "redis",
+  "outcome": "fixed",
+  "actions": "Ran `kubectl scale deploy/redis --replicas=1` in shop-a92b00 (from 0). The redis pod became Ready (1/1) and backend stopped logging redis connection errors. Backend returns 200/202 with no 5xx. The cart_read 404 ratio fell from about 50% to about 9% and was still dropping at the last check, as carts were re-saved into the now-empty redis. No other changes were made.",
+  "at": 1798710798.0805533
+ },
+ "tool_calls": 29,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

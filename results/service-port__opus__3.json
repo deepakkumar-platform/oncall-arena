@@ -1,0 +1,59 @@
+{
+ "id": "service-port__opus__3",
+ "fault": "service-port",
+ "title": "Service sends traffic to a wrong port",
+ "level": "medium",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 3,
+ "namespace": "shop-c71b06",
+ "should_escalate": false,
+ "alert_after": 19.5,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 68% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 67.56% of requests",
+ "stderr": "",
+ "agent_seconds": 31.7,
+ "cost_usd": 0.12540540000000003,
+ "turns": 16,
+ "usage": {
+  "input_tokens": 26,
+  "cache_creation_input_tokens": 12145,
+  "cache_read_input_tokens": 91182,
+  "output_tokens": 2317,
+  "output_tokens_details": {
+   "thinking_tokens": 209
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 12145
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 9.6,
+ "report": {
+  "root_cause": "The backend Service had targetPort 9899, but the backend container listens on 9898 (the port named \"main\"). Every request that reached backend through the Service got connection refused, which broke cart_save and cart_read.",
+  "category": "service_port",
+  "component": "backend",
+  "outcome": "fixed",
+  "actions": "Patched svc/backend so spec.ports[0].targetPort is 9898 instead of 9899. Checked that backend endpoints now point at :9898, all deployments are fully available (backend 2/2, frontend 2/2, redis 1/1), and the loadgen cart_save/cart_read error counters have stopped going up while the ok counters keep rising.",
+  "at": 1798712306.2095068
+ },
+ "tool_calls": 15,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

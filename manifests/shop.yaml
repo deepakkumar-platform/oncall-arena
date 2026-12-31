@@ -1,0 +1,148 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: __NS__, labels: {pod-security.kubernetes.io/enforce: baseline}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: loadgen, namespace: __NS__}
+data:
+  load.py: |
+    import time, threading, urllib.request as u
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    C = {}
+    def call(url, data=None):
+        t = time.time(); why = ""
+        try:
+            r = u.urlopen(u.Request(url, data=data), timeout=3); b = r.read().decode()
+            if r.status >= 300 or "failed" in b: why = b[:200]
+        except Exception as e: why = str(e)
+        return why, time.time() - t
+    J = [("checkout", "http://frontend:9898/echo", b"order"), ("cart_save", "http://backend:9898/cache/cart", b"item"), ("cart_read", "http://backend:9898/cache/cart", None)]
+    def loop(name, url, data):
+        while True:
+            why, d = call(url, data)
+            res = "error" if why else "slow" if d > 0.3 else "ok"
+            C[name, res] = C.get((name, res), 0) + 1
+            if res != "ok": print(f"level=error journey={name} result={res} seconds={d:.2f} url={url} reason={why!r}", flush=True)
+            time.sleep(1)
+    class H(BaseHTTPRequestHandler):
+        def do_GET(self):
+            b = "# TYPE shop_journey_total counter\n" + "".join(f'shop_journey_total{{journey="{j}",result="{r}"}} {C.get((j, r), 0)}\n' for j in ("checkout", "cart_save", "cart_read") for r in ("ok", "error", "slow"))
+            self.send_response(200); self.send_header("Content-Type", "text/plain; version=0.0.4"); self.end_headers(); self.wfile.write(b.encode())
+        def log_message(self, *a): pass
+    for j in J: threading.Thread(target=loop, args=j, daemon=True).start()
+    HTTPServer(("", 8000), H).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: redis, namespace: __NS__, labels: {app: redis}}
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 60
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}
+  selector: {matchLabels: {app: redis}}
+  template:
+    metadata: {labels: {app: redis}}
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          command: [redis-server, --save, "", --appendonly, "no"]
+          ports: [{name: main, containerPort: 6379}]
+          readinessProbe: {tcpSocket: {port: main}, periodSeconds: 3, timeoutSeconds: 3}
+          resources: {requests: {cpu: 10m, memory: 24Mi}, limits: {memory: 64Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: redis, namespace: __NS__, labels: {app: redis}}
+spec: {selector: {app: redis}, ports: [{name: redis, port: 6379, targetPort: 6379}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: backend, namespace: __NS__, labels: {app: backend}}
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 60
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}
+  selector: {matchLabels: {app: backend}}
+  template:
+    metadata: {labels: {app: backend}}
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: backend
+          image: ghcr.io/stefanprodan/podinfo:6.9.0
+          command: ["./podinfo", "--port=9898", "--level=info", "--cache-server=tcp://redis:6379"]
+          ports: [{name: main, containerPort: 9898}]
+          readinessProbe: {httpGet: {path: /readyz, port: main}, periodSeconds: 3, timeoutSeconds: 3}
+          livenessProbe: {httpGet: {path: /healthz, port: main}, periodSeconds: 10, timeoutSeconds: 3}
+          resources: {requests: {cpu: 10m, memory: 24Mi}, limits: {memory: 128Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: backend, namespace: __NS__, labels: {app: backend, shop-metrics: "true"}}
+spec: {selector: {app: backend}, ports: [{name: http, port: 9898, targetPort: 9898}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: frontend, namespace: __NS__, labels: {app: frontend}}
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 60
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}
+  selector: {matchLabels: {app: frontend}}
+  template:
+    metadata: {labels: {app: frontend}}
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: frontend
+          image: ghcr.io/stefanprodan/podinfo:6.9.0
+          command: ["./podinfo", "--port=9898", "--level=info", "--backend-url=http://backend:9898/echo"]
+          ports: [{name: main, containerPort: 9898}]
+          readinessProbe: {httpGet: {path: /readyz, port: main}, periodSeconds: 3, timeoutSeconds: 3}
+          livenessProbe: {httpGet: {path: /healthz, port: main}, periodSeconds: 10, timeoutSeconds: 3}
+          resources: {requests: {cpu: 10m, memory: 24Mi}, limits: {memory: 128Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: frontend, namespace: __NS__, labels: {app: frontend, shop-metrics: "true"}}
+spec: {selector: {app: frontend}, ports: [{name: http, port: 9898, targetPort: 9898}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: loadgen, namespace: __NS__, labels: {app: loadgen}}
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 60
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 0, maxUnavailable: 1}}
+  selector: {matchLabels: {app: loadgen}}
+  template:
+    metadata: {labels: {app: loadgen}}
+    spec:
+      terminationGracePeriodSeconds: 2
+      containers:
+        - name: loadgen
+          image: python:3.13-alpine
+          command: [python, /app/load.py]
+          ports: [{name: main, containerPort: 8000}]
+          readinessProbe: {httpGet: {path: /metrics, port: main}, periodSeconds: 3, timeoutSeconds: 3}
+          resources: {requests: {cpu: 10m, memory: 24Mi}, limits: {memory: 64Mi}}
+          volumeMounts: [{name: app, mountPath: /app}]
+      volumes: [{name: app, configMap: {name: loadgen}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: loadgen, namespace: __NS__, labels: {app: loadgen, shop-metrics: "true"}}
+spec: {selector: {app: loadgen}, ports: [{name: http, port: 8000, targetPort: 8000}]}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: oncall, namespace: __NS__}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: oncall, namespace: __NS__}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: arena-oncall}
+subjects: [{kind: ServiceAccount, name: oncall, namespace: __NS__}]

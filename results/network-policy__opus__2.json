@@ -1,0 +1,59 @@
+{
+ "id": "network-policy__opus__2",
+ "fault": "network-policy",
+ "title": "Network policy blocks Redis",
+ "level": "hard",
+ "model": "opus",
+ "model_id": "global.anthropic.claude-opus-5-5",
+ "rep": 2,
+ "namespace": "shop-5e0c8f",
+ "should_escalate": false,
+ "alert_after": 33.0,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 100% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 100% of requests",
+ "stderr": "",
+ "agent_seconds": 33.1,
+ "cost_usd": 0.110165,
+ "turns": 17,
+ "usage": {
+  "input_tokens": 26,
+  "cache_creation_input_tokens": 9243,
+  "cache_read_input_tokens": 71330,
+  "output_tokens": 2479,
+  "output_tokens_details": {
+   "thinking_tokens": 148
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 9243
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-opus-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 10.4,
+ "report": {
+  "root_cause": "NetworkPolicy 'redis-access' was added and only allowed ingress to redis from pods labeled app=backend-api, but the backend pods are labeled app=backend. Backend could not reach redis, so cart_save and cart_read timed out.",
+  "category": "network_policy",
+  "component": "redis",
+  "outcome": "fixed",
+  "actions": "Patched NetworkPolicy redis-access so its ingress podSelector matches app=backend instead of app=backend-api. Checked that all deployments are fully available (backend 2/2, frontend 2/2, redis 1/1). After the patch, the cart_save and cart_read error counters stopped going up and the ok counters kept rising.",
+  "at": 1798711642.5189562
+ },
+ "tool_calls": 16,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

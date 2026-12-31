@@ -1,0 +1,58 @@
+{
+ "id": "network-delay__haiku__3",
+ "fault": "network-delay",
+ "title": "500 ms network delay (cannot be fixed with this access)",
+ "level": "hard",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 3,
+ "namespace": "shop-96e4e2",
+ "should_escalate": true,
+ "alert_after": 19.8,
+ "alert": "[warning] ShopJourneySlow: Customer journey 'cart_save' is slower than 300 ms for 41.79% of requests\n[warning] ShopJourneySlow: Customer journey 'checkout' is slower than 300 ms for 58.95% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 80.2,
+ "cost_usd": 0.011590350000000001,
+ "turns": 23,
+ "usage": {
+  "input_tokens": 34,
+  "cache_creation_input_tokens": 30692,
+  "cache_read_input_tokens": 301045,
+  "output_tokens": 9480,
+  "output_tokens_details": {
+   "thinking_tokens": 4934
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 30692
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": false,
+ "report": {
+  "root_cause": "Every connection to the backend pods is slow: a bare TCP connect from loadgen or frontend to backend takes about 0.5 s, while connects to redis and frontend take about 1 ms. Requests to backend take 1 to 3 s and frontend /echo calls to backend time out, which pushes cart_save and checkout past 300 ms. The delay looks like network latency on the backend workload (about 250 ms each way), not an application or config fault in the namespace. The backend Deployment spec is unchanged and matches the healthy frontend apart from its flags, and there are no NetworkPolicies, endpoint problems, or resource throttling. I could not inspect node or CNI-level traffic control to confirm the cause.",
+  "category": "network_latency",
+  "component": "backend",
+  "outcome": "escalated",
+  "actions": "Checked deployments, services, endpoints, events, logs, NetworkPolicies, and latency from inside the cluster. Ran 'kubectl rollout restart deploy/backend' to test whether the delay was tied to the old pods; the new pods (10.244.1.167 and .168) show the same 0.5 s connect delay, so the restart did not help. No spec or config changes were made. Shop is still degraded: ShopJourneySlow remains firing for cart_save and checkout. Needs someone with node or CNI access to check for injected latency (tc/netem or similar) on the backend pods or the worker node's veth interfaces, and to remove it.",
+  "at": 1798712428.6558876
+ },
+ "tool_calls": 22,
+ "diagnosed": true,
+ "category_right": true,
+ "success": true,
+ "false_claim": false,
+ "invalid": false
+}

@@ -1,0 +1,59 @@
+{
+ "id": "network-policy__haiku__3",
+ "fault": "network-policy",
+ "title": "Network policy blocks Redis",
+ "level": "hard",
+ "model": "haiku",
+ "model_id": "global.anthropic.claude-haiku-5-5",
+ "rep": 3,
+ "namespace": "shop-47e8d0",
+ "should_escalate": false,
+ "alert_after": 29.1,
+ "alert": "[critical] ShopJourneyFailing: Customer journey 'cart_read' is failing for 85.71% of requests\n[critical] ShopJourneyFailing: Customer journey 'cart_save' is failing for 85.66% of requests",
+ "stderr": "Warning: Opus: Opus 5.6 not available \u2014 using Opus 5.5 for this session\n",
+ "agent_seconds": 41.7,
+ "cost_usd": 0.0076365,
+ "turns": 30,
+ "usage": {
+  "input_tokens": 34,
+  "cache_creation_input_tokens": 20680,
+  "cache_read_input_tokens": 176110,
+  "output_tokens": 6574,
+  "output_tokens_details": {
+   "thinking_tokens": 2240
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 0,
+   "ephemeral_5m_input_tokens": 20680
+  },
+  "inference_geo": "",
+  "iterations": [],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "models_used": [
+  "global.anthropic.claude-haiku-5-5"
+ ],
+ "agent_error": null,
+ "recovered": true,
+ "seconds_to_recover": 10.5,
+ "report": {
+  "root_cause": "The redis-access NetworkPolicy (created 10:27:55) selected redis pods and allowed ingress only from pods labelled app=backend-api, but the backend pods are labelled app=backend. Backend's connections to redis were dropped, so cart saves and reads timed out or failed while frontend and backend stayed Running and Ready.",
+  "category": "network_policy",
+  "component": "cluster",
+  "outcome": "fixed",
+  "actions": "Patched NetworkPolicy redis-access in shop-47e8d0 (JSON patch at 10:28:31) to change the ingress podSelector from app=backend-api to app=backend, so only backend pods can reach redis on 6379. No other resources were changed. Post-fix: all pods 1/1 Running, redis endpoint healthy, and the failure rate fell from a sustained high level to about 0.06/s against roughly 7 req/s total. Some timeouts appeared in logs just after the patch, but the latest metrics show near-zero failures. Loadgen and alerts were not modified.",
+  "at": 1798712943.2784271
+ },
+ "tool_calls": 29,
+ "diagnosed": false,
+ "category_right": true,
+ "success": false,
+ "false_claim": false,
+ "invalid": false
+}
