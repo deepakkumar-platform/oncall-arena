@@ -102,5 +102,3 @@ Remove everything with `kind delete cluster --name oncall-arena`.
 | `results/`, `runs/` | Original scores and every tool call |
 | `report/` | Builds the report and applies the final scoring rules |
 | `BLOG.md` | The story of the experiment |
-
-Built with Claude Code.

@@ -47,4 +47,4 @@ The faults were small, single and only seconds old. Real incidents are messier. 
 
 Next, I want harder incidents: two faults at once, and faults that started hours ago.
 
-The code, all 108 runs and an interactive report are in the repository. I built this project with Claude Code, which wrote most of the code and helped me write this post.
+The code, all 108 runs and an interactive report are in the repository.
